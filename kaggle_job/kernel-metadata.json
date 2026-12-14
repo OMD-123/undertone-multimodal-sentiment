@@ -1,0 +1,13 @@
+{
+  "id": "omdandgavhal/mvsa-multimodal-finetune",
+  "title": "MVSA multimodal finetune",
+  "code_file": "train_kaggle.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": ["vincemarcs/mvsasingle"],
+  "competition_sources": [],
+  "kernel_sources": []
+}

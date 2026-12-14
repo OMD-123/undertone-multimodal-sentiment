@@ -1,0 +1,34 @@
+# Datasets and extracted features: download them (see "Reproduce the training" in the README)
+data/
+challenge/tweeteval_irony/
+
+# Stream output, created by stream/run_stream.py
+lake/
+
+# Too large for GitHub (530 MB); results and log are kept
+kaggle_job/output/*.pt
+
+# Generated or local files
+results.jsonl
+*.log
+!kaggle_job/output/*.log
+multimodal_sentiment/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node (the built page in web/dist is committed so Node is not needed to run the app)
+frontend/node_modules/
+
+# Editors, local settings and credentials
+.claude/
+.vscode/
+.idea/
+.env
+*.env
+kaggle.json
+Thumbs.db
+.DS_Store

@@ -1,0 +1,20 @@
+torch
+torchaudio
+transformers
+librosa
+soundfile
+numpy
+pandas
+pillow
+pillow-heif
+imageio-ffmpeg
+scikit-learn
+joblib
+flask
+# streaming layer (no Java)
+dask[distributed]
+pyarrow
+duckdb
+psutil
+# only for re-recording the demo video (tools/record_demo.py)
+playwright

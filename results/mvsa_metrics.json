@@ -1,0 +1,81 @@
+{
+  "classification": {
+    "Text only, SST-2 zero-shot": {
+      "accuracy_mean": 0.5468208092485549,
+      "accuracy_std": 0.016322018176915146,
+      "macro_f1_mean": 0.47291940039061336,
+      "macro_f1_std": 0.02229048428378437
+    },
+    "Image only, CLIP zero-shot": {
+      "accuracy_mean": 0.48978805394990366,
+      "accuracy_std": 0.02062287192332896,
+      "macro_f1_mean": 0.4488349428399971,
+      "macro_f1_std": 0.02100234827901342
+    },
+    "Rule-based fusion (hand-set)": {
+      "accuracy_mean": 0.5310211946050097,
+      "accuracy_std": 0.018424713815617597,
+      "macro_f1_mean": 0.4516611209606342,
+      "macro_f1_std": 0.01982709390003642
+    },
+    "Text only, tweet-RoBERTa zero-shot": {
+      "accuracy_mean": 0.6743737957610791,
+      "accuracy_std": 0.01149628816198561,
+      "macro_f1_mean": 0.6478715840795534,
+      "macro_f1_std": 0.010563763856746811
+    },
+    "Text embeddings + LogReg": {
+      "accuracy_mean": 0.7583815028901734,
+      "accuracy_std": 0.011914932434481955,
+      "macro_f1_mean": 0.7009447476210422,
+      "macro_f1_std": 0.01791045204531437
+    },
+    "Image embeddings + LogReg": {
+      "accuracy_mean": 0.7456647398843931,
+      "accuracy_std": 0.017574958383031008,
+      "macro_f1_mean": 0.700097215151968,
+      "macro_f1_std": 0.015269359925792805
+    },
+    "Text+Image fusion + LogReg": {
+      "accuracy_mean": 0.7776493256262041,
+      "accuracy_std": 0.01862511903444248,
+      "macro_f1_mean": 0.7286472691151695,
+      "macro_f1_std": 0.02176446418993393
+    },
+    "v2 Text (tweet-RoBERTa) + LogReg": {
+      "accuracy_mean": 0.8053949903660886,
+      "accuracy_std": 0.004041652594104667,
+      "macro_f1_mean": 0.7582452555476749,
+      "macro_f1_std": 0.01324911079896814
+    },
+    "v2 Text+Image fusion + LogReg": {
+      "accuracy_mean": 0.8265895953757225,
+      "accuracy_std": 0.01405362815322581,
+      "macro_f1_mean": 0.7888643547310011,
+      "macro_f1_std": 0.01643572370027833
+    },
+    "v2 Text+Image fusion + MLP": {
+      "accuracy_mean": 0.820038535645472,
+      "accuracy_std": 0.010454458548169955,
+      "macro_f1_mean": 0.7818815391250974,
+      "macro_f1_std": 0.013743942582449254
+    }
+  },
+  "incongruence": {
+    "n_tweets": 4869,
+    "disagree_rate": 0.4676524953789279,
+    "auc_rule_any_disagreement": 0.5584803347484506,
+    "auc_rule_opposite_polarity": 0.5943739654458928,
+    "auc_clip_misalignment_only": 0.5476536364720744,
+    "auc_learned_any_disagreement": 0.6729453180489815,
+    "auc_learned_opposite_polarity": 0.7279661528381267
+  },
+  "n_agreeing": 2592,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ]
+}

@@ -1,0 +1,6 @@
+{"id": "p1", "text": "What a beautiful sunny day, I am so happy!", "image_path": "happy.png", "audio_path": "speech_positive.wav"}
+{"id": "p2", "text": "This is awful, I am furious about it.", "image_path": "sad.png", "audio_path": "speech_negative.wav"}
+{"id": "p3", "text": "Oh great, another delay. Just what I needed. Wonderful.", "image_path": "sad.png", "audio_path": "speech_sarcastic.wav"}
+{"id": "p4", "text": "Best day ever, living the dream!", "image_path": "sad.png"}
+{"id": "p5", "text": "I love this phone, the battery lasts forever."}
+{"id": "p6", "image_path": "happy.png"}

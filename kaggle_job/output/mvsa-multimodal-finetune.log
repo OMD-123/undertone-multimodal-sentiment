@@ -1,0 +1,58 @@
+[{"stream_name":"stdout","time":36.761408867,"data":"4869 tweets, 2592 agreeing\n"}
+,{"stream_name":"stderr","time":400.072937513,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":793.987901117,"data":"images preprocessed in 391s\n"}
+,{"stream_name":"stderr","time":798.465641335,"data":"\rLoading weights:   0%|          | 0/201 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 201/201 [00:00\u003c00:00, 9292.83it/s]\n"}
+,{"stream_name":"stderr","time":798.478950503,"data":"[transformers] \u001b[1mRobertaForSequenceClassification LOAD REPORT\u001b[0m from: cardiffnlp/twitter-roberta-base-sentiment-latest\n"}
+,{"stream_name":"stderr","time":798.478984792,"data":"Key                         | Status     |  | \n"}
+,{"stream_name":"stderr","time":798.478990293,"data":"----------------------------+------------+--+-\n"}
+,{"stream_name":"stderr","time":798.478994687,"data":"roberta.pooler.dense.bias   | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":798.478999009,"data":"roberta.pooler.dense.weight | UNEXPECTED |  | \n"}
+,{"stream_name":"stderr","time":798.479003319,"data":"\n"}
+,{"stream_name":"stderr","time":798.479007513,"data":"Notes:\n"}
+,{"stream_name":"stderr","time":798.479011766,"data":"- UNEXPECTED:\tcan be ignored when loading from different task/architecture; not ok if you expect identical arch.\n"}
+,{"stream_name":"stderr","time":805.540877959,"data":"\rLoading weights:   0%|          | 0/398 [00:00\u003c?, ?it/s]\rLoading weights: 100%|██████████| 398/398 [00:00\u003c00:00, 14738.95it/s]\n"}
+,{"stream_name":"stdout","time":835.331731697,"data":"  seed 0 epoch 1: val macro-F1 0.755\n"}
+,{"stream_name":"stdout","time":854.163260914,"data":"  seed 0 epoch 2: val macro-F1 0.745\n"}
+,{"stream_name":"stdout","time":874.283659723,"data":"  seed 0 epoch 3: val macro-F1 0.785\n"}
+,{"stream_name":"stdout","time":894.533170837,"data":"  seed 0 epoch 4: val macro-F1 0.806\n"}
+,{"stream_name":"stdout","time":913.912318253,"data":"  seed 0 epoch 5: val macro-F1 0.793\n"}
+,{"stream_name":"stdout","time":933.435130392,"data":"  seed 0 epoch 6: val macro-F1 0.787\n"}
+,{"stream_name":"stdout","time":933.442582499,"data":"seed 0: test acc=0.805 macro-F1=0.777 (best epoch 4)\n"}
+,{"stream_name":"stdout","time":954.401762478,"data":"  seed 1 epoch 1: val macro-F1 0.693\n"}
+,{"stream_name":"stdout","time":975.502050434,"data":"  seed 1 epoch 2: val macro-F1 0.717\n"}
+,{"stream_name":"stdout","time":996.797912839,"data":"  seed 1 epoch 3: val macro-F1 0.746\n"}
+,{"stream_name":"stdout","time":1017.037798866,"data":"  seed 1 epoch 4: val macro-F1 0.741\n"}
+,{"stream_name":"stdout","time":1037.315274734,"data":"  seed 1 epoch 5: val macro-F1 0.744\n"}
+,{"stream_name":"stdout","time":1058.923020874,"data":"  seed 1 epoch 6: val macro-F1 0.749\n"}
+,{"stream_name":"stdout","time":1058.930907743,"data":"seed 1: test acc=0.827 macro-F1=0.792 (best epoch 6)\n"}
+,{"stream_name":"stdout","time":1080.771681776,"data":"  seed 2 epoch 1: val macro-F1 0.750\n"}
+,{"stream_name":"stdout","time":1102.584133151,"data":"  seed 2 epoch 2: val macro-F1 0.784\n"}
+,{"stream_name":"stdout","time":1123.210661965,"data":"  seed 2 epoch 3: val macro-F1 0.779\n"}
+,{"stream_name":"stdout","time":1143.90422455,"data":"  seed 2 epoch 4: val macro-F1 0.764\n"}
+,{"stream_name":"stdout","time":1165.967635409,"data":"  seed 2 epoch 5: val macro-F1 0.785\n"}
+,{"stream_name":"stdout","time":1186.778805344,"data":"  seed 2 epoch 6: val macro-F1 0.783\n"}
+,{"stream_name":"stdout","time":1186.786359307,"data":"seed 2: test acc=0.840 macro-F1=0.798 (best epoch 5)\n"}
+,{"stream_name":"stdout","time":1209.092593865,"data":"  seed 3 epoch 1: val macro-F1 0.750\n"}
+,{"stream_name":"stdout","time":1231.292049411,"data":"  seed 3 epoch 2: val macro-F1 0.767\n"}
+,{"stream_name":"stdout","time":1253.562061992,"data":"  seed 3 epoch 3: val macro-F1 0.783\n"}
+,{"stream_name":"stdout","time":1275.805752871,"data":"  seed 3 epoch 4: val macro-F1 0.808\n"}
+,{"stream_name":"stdout","time":1298.037375077,"data":"  seed 3 epoch 5: val macro-F1 0.835\n"}
+,{"stream_name":"stdout","time":1318.973978721,"data":"  seed 3 epoch 6: val macro-F1 0.819\n"}
+,{"stream_name":"stdout","time":1318.98168115,"data":"seed 3: test acc=0.840 macro-F1=0.796 (best epoch 5)\n"}
+,{"stream_name":"stdout","time":1341.416158231,"data":"  seed 4 epoch 1: val macro-F1 0.718\n"}
+,{"stream_name":"stdout","time":1363.734421108,"data":"  seed 4 epoch 2: val macro-F1 0.744\n"}
+,{"stream_name":"stdout","time":1386.060375075,"data":"  seed 4 epoch 3: val macro-F1 0.775\n"}
+,{"stream_name":"stdout","time":1408.359997687,"data":"  seed 4 epoch 4: val macro-F1 0.791\n"}
+,{"stream_name":"stdout","time":1429.278584813,"data":"  seed 4 epoch 5: val macro-F1 0.788\n"}
+,{"stream_name":"stdout","time":1451.556357127,"data":"  seed 4 epoch 6: val macro-F1 0.794\n"}
+,{"stream_name":"stdout","time":1451.563945124,"data":"seed 4: test acc=0.832 macro-F1=0.798 (best epoch 6)\n"}
+,{"stream_name":"stdout","time":1451.564167768,"data":"\n"}
+,{"stream_name":"stdout","time":1451.564177844,"data":"TEST over 5 splits: acc 0.829 +-0.013   macro-F1 0.792 +-0.008\n"}
+,{"stream_name":"stdout","time":1596.371570434,"data":"saved final model\n"}
+,{"stream_name":"stderr","time":1604.447701876,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1604.447751722,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1604.697269176,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1604.697291548,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1605.506220518,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1606.54226653,"data":"[NbConvertApp] Writing 322075 bytes to __results__.html\n"}
+]

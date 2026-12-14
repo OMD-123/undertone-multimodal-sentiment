@@ -1,0 +1,23 @@
+{
+  "2-class (pos vs neg)": {
+    "accuracy_mean": 0.8950588235294118,
+    "accuracy_std": 0.0038230768962992587,
+    "macro_f1_mean": 0.883848023279373,
+    "macro_f1_std": 0.004938119590110808,
+    "majority": 0.6588235294117647
+  },
+  "3-class LR": {
+    "accuracy_mean": 0.8273603082851638,
+    "accuracy_std": 0.01281563710852863,
+    "macro_f1_mean": 0.7897069884933507,
+    "macro_f1_std": 0.015245334735741247,
+    "majority": 0.5394990366088632
+  },
+  "3-class LR+MLP average": {
+    "accuracy_mean": 0.8269749518304433,
+    "accuracy_std": 0.00784084391112751,
+    "macro_f1_mean": 0.7900744313858226,
+    "macro_f1_std": 0.008052484287545018,
+    "majority": 0.5394990366088632
+  }
+}
