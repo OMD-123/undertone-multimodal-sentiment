@@ -188,7 +188,8 @@ datasets (`data/`), the stream output (`lake/`) and the 530 MB fine-tuned checkp
 ### Requirements
 
 - Python 3.10 or newer (developed on 3.13)
-- About 8 GB of free disk space for the pretrained models (downloaded on first run)
+- About 5 GB of free disk space for the pretrained models (downloaded on first run);
+  about 2 GB without the optional Qwen intent reader (see below)
 - 8 GB of RAM or more; no GPU needed
 - Node.js is **not** needed to run the app (the built page is included)
 
@@ -211,7 +212,7 @@ second, and posts with speech take 10 to 40 seconds on a CPU.
 | Environment variable | Effect |
 |---|---|
 | `HF_HOME` | where the pretrained models are cached (default `~/hf_cache`) |
-| `SENTIMENT_DEEP_TEXT=0` | skip the intent reader: faster, classifier only |
+| `SENTIMENT_DEEP_TEXT=0` | skip the Qwen intent reader (no 2.9 GB download): faster, but sarcasm is caught less often (6 / 15 hard sentences instead of 13 / 15) |
 
 ## Using the web app
 
