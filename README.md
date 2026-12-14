@@ -13,6 +13,7 @@ into a Parquet data lake.
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Dask](https://img.shields.io/badge/Dask-streaming-FC6E6B)
 ![DuckDB](https://img.shields.io/badge/DuckDB-Parquet-FFF000?logo=duckdb&logoColor=black)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
   <img src="web/media/demo.gif" width="800" alt="Undertone demo: a sarcastic caption is typed, a gloomy photo and a voice clip are dropped in, and the result shows NEGATIVE with the conflicting signals and a timed run trace">
@@ -39,6 +40,7 @@ into a Parquet data lake.
 - [Frontend development (React)](#frontend-development-react)
 - [Limitations](#limitations)
 - [Acknowledgements](#acknowledgements)
+- [License](#license)
 
 ## Highlights
 
@@ -546,3 +548,9 @@ fast-forwarded with a label on screen.
 - **TweetEval** irony benchmark by Cardiff NLP.
 - Pretrained models from Hugging Face: Cardiff NLP, OpenAI (CLIP, Whisper), Meta (wav2vec2),
   Qwen and the DistilBERT SST-2 model.
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). The datasets and
+pretrained models it uses are not part of the repository and keep their own licenses and
+terms of use.
