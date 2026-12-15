@@ -1,5 +1,5 @@
 # Datasets and extracted features: download them (see "Reproduce the training" in the README)
-data/
+/data/
 challenge/tweeteval_irony/
 
 # Stream output, created by stream/run_stream.py
@@ -16,6 +16,7 @@ multimodal_sentiment/
 
 # Python
 __pycache__/
+.pytest_cache/
 *.py[cod]
 .venv/
 venv/

@@ -34,6 +34,7 @@ into a Parquet data lake.
 - [Using the web app](#using-the-web-app)
 - [REST API](#rest-api)
 - [Command line](#command-line)
+- [Tests](#tests)
 - [Reproduce the training](#reproduce-the-training)
 - [Results](#results)
 - [Big data: streaming layer](#big-data-streaming-layer)
@@ -52,6 +53,7 @@ All numbers are measured on held-out data that the models were not trained on.
 | Positive vs negative | **89.5%** | same tweets, neutral left out |
 | Voice tone on speakers never heard in training | **76.3%** | 5,268 speech clips, 121 speakers |
 | Hard sentences (sarcasm, negation, mixed) | **13 / 15** | the trained classifier alone gets 6 / 15 |
+| Calm, neutral faces recognised as neutral | **67.6%** (was 6.8%) | 2,287 AffectNet face photos |
 | Stream throughput on one laptop worker | **1.14 posts/s** | 270 posts, 0 errors |
 
 ## Features
@@ -120,6 +122,8 @@ flowchart LR
 | Irony | [`cardiffnlp/twitter-roberta-base-irony`](https://huggingface.co/cardiffnlp/twitter-roberta-base-irony) | pretrained |
 | **Text + image decision** | logistic-regression heads, `models/fusion_heads.joblib` | **yes**, on MVSA-Single |
 | **Voice tone** | logistic-regression head, `models/voice_head.joblib` | **yes**, on 4 speech-emotion datasets |
+| **Face expression** | logistic-regression head on CLIP, `models/face_head.joblib` | **yes**, on AffectNet faces |
+| Finding the face in a picture | OpenCV Haar cascade (ships with OpenCV) | pretrained |
 
 Also trained, for comparison: an end-to-end fine-tune of RoBERTa + CLIP on a Kaggle GPU,
 an attention fusion network trained from scratch, and a positive-vs-negative model. None
@@ -149,6 +153,7 @@ undertone-multimodal-sentiment/
 │   ├── tweet_text.py       tweet-RoBERTa reader
 │   ├── text_model.py       SST-2 reader
 │   ├── image_model.py      CLIP reader and image loader (HEIC, AVIF, ...)
+│   ├── face_reader.py      face finder and face-expression reader for close-ups
 │   ├── audio_model.py      Whisper transcription and audio loader (MP3, M4A, ...)
 │   ├── voice_tone.py       voice-tone classifier
 │   ├── learned_fusion.py   features shared by training and inference
@@ -171,6 +176,7 @@ undertone-multimodal-sentiment/
 ├── extract_*.py            feature extraction (frozen models)
 ├── train*.py               training scripts
 ├── eval_*.py               every evaluation reported below
+├── tests/                  pytest suite (quick API checks and real-model checks)
 ├── results/                measured numbers (JSON)
 ├── challenge/              15 hand-written hard sentences
 ├── kaggle_job/             GPU fine-tuning script and its results
@@ -236,8 +242,9 @@ second, and posts with speech take 10 to 40 seconds on a CPU.
 
 4. **Download** any result as JSON, and click earlier results in the history to view them again.
 
-The page also shows the measured accuracy, the hard-sentence examples (click one to try
-it) and the live stream panel.
+The page also shows the headline accuracy figures, the hard-sentence examples (click one
+to try it) and the live stream panel. The full accuracy table and the limits are in this
+README (see Results and Limitations).
 
 ## REST API
 
@@ -280,6 +287,18 @@ python src/pipeline.py --text "Best day ever!" --image samples/sad.png
 python run_batch.py samples/posts.jsonl results.jsonl          # JSONL in, JSONL out, with throughput
 ```
 
+## Tests
+
+```powershell
+pytest              # quick checks of the web API: about 2 seconds, no model is loaded
+pytest -m models    # the real models on new inputs: a few minutes, needs ~6 GB of free memory
+```
+
+| File | What it checks |
+|---|---|
+| `tests/test_api.py` | Pages and endpoints answer; an empty post is refused; captions are trimmed; uploads are saved under random names in a temporary folder and deleted afterwards, whatever the user named them; uploads over the size limit get `413`; a failure inside the pipeline returns a clear error. The models are replaced by a stand-in. |
+| `tests/test_external_inputs.py` | Inputs from outside every training set: new sentences (positive, negative, sarcastic), pictures drawn at test time (sad and smiling faces, a picture with no feeling; the calm cartoon face is a recorded known limitation), 90 real AffectNet test photos (neutral, happy, sad), a caption with a picture, an unreadable picture next to a caption, and two text-to-speech voice clips in WAV and MP3 (`tests/data`). |
+
 ## Reproduce the training
 
 The trained classifiers are already in `models/`, so this is only needed to retrain or
@@ -298,6 +317,10 @@ Expand-Archive data/mvsasingle.zip data/mvsa_single
 # Acted speech emotion: RAVDESS, CREMA-D, SAVEE and TESS
 kaggle datasets download -d dmitrybabko/speech-emotion-recognition-en -p data/voice
 Expand-Archive data/voice/speech-emotion-recognition-en.zip data/voice/sers
+
+# AffectNet face photos (only for the face-expression reader)
+kaggle datasets download -d fatihkgg/affectnet-yolo-format -p data/affectnet
+Expand-Archive data/affectnet/affectnet-yolo-format.zip data/affectnet
 
 # TweetEval irony (only for eval_irony.py)
 New-Item -ItemType Directory -Force challenge/tweeteval_irony | Out-Null
@@ -334,7 +357,14 @@ python eval_combo_mvsa.py     # check that the additions do not hurt ordinary tw
 python eval_irony.py          # irony detector on the TweetEval test set
 ```
 
-### 5. End-to-end fine-tune on a Kaggle GPU (optional)
+### 5. Face-expression reader
+
+```powershell
+python extract_faces.py       # CLIP features of the faces, and of the faces cut out of tweet pictures
+python train_face.py          # chooses its settings, tests once -> models/face_head.joblib, results/face_metrics.json
+```
+
+### 6. End-to-end fine-tune on a Kaggle GPU (optional)
 
 `kaggle_job/train_kaggle.py` fine-tunes RoBERTa and CLIP together. Change `id` in
 `kaggle_job/kernel-metadata.json` to your own Kaggle username, then run
@@ -428,6 +458,30 @@ used only when speech was detected, and a tone-only label is never produced. It 
 misreads the synthetic text-to-speech voice in `samples/`, which is why a words-versus-tone
 clash is shown as information and does not raise the sarcasm flag.
 
+### Faces
+
+The picture classifier learned from tweet pictures, where close-up faces are rare, so a calm,
+expressionless face was usually read as negative. A face-expression reader trained on
+AffectNet now handles close-ups: OpenCV finds the face, the face is cut out and read through
+CLIP, and that reading is blended with the picture classifier. Pictures with small faces
+(crowds, people in a scene) keep the normal reading.
+
+The settings were chosen on AffectNet's validation split and one half of the MVSA tweet
+pictures, by one rule: the best result on faces while losing at most one point on tweet
+pictures. The numbers below come from data used for no choice at all.
+
+| | Before | After |
+|---|---|---|
+| AffectNet test faces (2,287): neutral faces recognised | 6.8% | **67.6%** |
+| AffectNet test faces: accuracy | 65.6% | **77.5%** |
+| AffectNet test faces: macro-F1 | 0.474 | **0.708** |
+| MVSA tweet pictures (held-out half, 2,435): accuracy | 71.5% | 70.9% |
+
+The face reader was used on 98% of the test faces and 5% of tweet pictures. The small loss on
+tweet pictures is the trade-off: in MVSA, close-up selfies are almost always labelled positive
+(only 5% neutral), even when the face itself is calm. Surprise was left out of training because
+it can be good or bad news. Full numbers: `results/face_metrics.json`.
+
 ### Disagreement between image and caption
 
 Tested on all 4,869 tweets, using "the annotators' text label and image label disagree" as
@@ -499,7 +553,7 @@ npm run build        # writes web/dist, which Flask serves
 | `src/components/Hero.jsx` | first screen and the animated pipeline trace |
 | `src/components/RunSteps.jsx` | step-by-step trace with timings |
 | `src/components/LiveStream.jsx` | big-data panel, polls `/api/stream` |
-| `src/components/Sections.jsx`, `Header.jsx` | stats, demo, how it works, accuracy chart, limits, menu, footer |
+| `src/components/Sections.jsx`, `Header.jsx` | headline numbers, demo, how it works, menu, footer |
 | `src/hooks.js` | `useHealth`, `useMetrics`, `useStreamSummary`, `useRecorder`, `useObjectUrl` |
 | `src/data.js`, `src/lib.js`, `src/styles.css` | fixed content, helpers, styles |
 
@@ -528,6 +582,8 @@ fast-forwarded with a label on screen.
   are synthetic. They show the pipeline runs and say nothing about accuracy.
 - **English only,** and MVSA-Single has about 4,900 tweets. The tweet-RoBERTa model was
   pretrained on tweets, and overlap with MVSA's source tweets cannot be ruled out.
+- **Faces:** about one in three calm faces is still read as positive or negative, and the face
+  finder can miss faces that are small, turned sideways or partly covered.
 - **Labels follow the annotators.** MVSA labels are noisy and the classifier learns that
   noise; this is the likely reason every model stops near 0.83.
 - **Conflicting signals.** When caption, image and voice disagree, the words decide and the
@@ -547,6 +603,9 @@ fast-forwarded with a label on screen.
 - **Speech emotion:** RAVDESS, CREMA-D, SAVEE and TESS (Kaggle collection
   `dmitrybabko/speech-emotion-recognition-en`).
 - **TweetEval** irony benchmark by Cardiff NLP.
+- **AffectNet:** A. Mollahosseini, B. Hasani and M. H. Mahoor, "AffectNet: A Database for Facial
+  Expression, Valence, and Arousal Computing in the Wild", IEEE Transactions on Affective
+  Computing, 2017 (Kaggle mirror `fatihkgg/affectnet-yolo-format`).
 - Pretrained models from Hugging Face: Cardiff NLP, OpenAI (CLIP, Whisper), Meta (wav2vec2),
   Qwen and the DistilBERT SST-2 model.
 

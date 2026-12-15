@@ -96,14 +96,6 @@ function HeroCode({ run, onIdle }) {
 }
 
 export default function Hero({ run, onIdle }) {
-  const [copied, setCopied] = useState(false);
-  function copy() {
-    if (!navigator.clipboard) return;
-    navigator.clipboard.writeText("python app.py").then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
-    }).catch(() => {});
-  }
   return (
     <div className="hero-wrap" id="top">
       <div className="wrap">
@@ -117,12 +109,6 @@ export default function Hero({ run, onIdle }) {
             </p>
             <div className="cta">
               <a className="btn" href="#workbench">Analyse a post</a>
-              <button type="button" className="btn ghost" id="copyCmd" title="Copy the start command" onClick={copy}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" />
-                </svg>
-                <span>{copied ? "copied" : "python app.py"}</span>
-              </button>
             </div>
           </div>
           <HeroCode run={run} onIdle={onIdle} />

@@ -1,7 +1,7 @@
 """
 Explanation layer: turns the fused numbers into a short plain-language rationale.
 
-A small instruction-tuned LLM (Qwen2.5-0.5B-Instruct, runs on CPU) is given
+A small instruction-tuned LLM (Qwen2.5-1.5B-Instruct, runs on CPU) is given
 ONLY the structured facts produced by the perception and fusion stages and is
 asked to explain them. It never sees the raw post and is not asked to judge
 sentiment itself, so it cannot change the result; it only narrates it.

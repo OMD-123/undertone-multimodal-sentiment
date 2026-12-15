@@ -149,6 +149,25 @@ def clip_alignment_score(text: str, image_path: str) -> float:
     return max(0.0, min(1.0, rescaled))
 
 
+def image_embeddings(images):
+    """Unit-length CLIP embeddings for a list of PIL images (the same vectors
+    as `image_embeds` from a full forward pass)."""
+    model, processor = _get_clip()
+    with torch.no_grad():
+        pixels = processor(images=images, return_tensors="pt")["pixel_values"]
+        e = model.visual_projection(model.vision_model(pixel_values=pixels).pooler_output)
+    return e / e.norm(dim=-1, keepdim=True)
+
+
+def text_embeddings(texts):
+    """Unit-length CLIP embeddings for a list of strings."""
+    model, processor = _get_clip()
+    with torch.no_grad():
+        tok = processor(text=texts, return_tensors="pt", padding=True)
+        e = model.text_projection(model.text_model(**tok).pooler_output)
+    return e / e.norm(dim=-1, keepdim=True)
+
+
 @lru_cache(maxsize=1)
 def _prompt_embeddings():
     model, processor = _get_clip()

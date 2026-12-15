@@ -1,0 +1,148 @@
+{
+  "data": "AffectNet (Kaggle fatihkgg/affectnet-yolo-format), Surprise excluded; MVSA-Single tweet pictures",
+  "settings": {
+    "C": 0.01,
+    "face_check_threshold": 0.8,
+    "min_face_size": 0.2,
+    "face_weight": 0.5,
+    "max_tweet_loss_allowed": 0.01
+  },
+  "faces_test": {
+    "n": 2287,
+    "before: zero-shot picture reader": {
+      "accuracy": 0.7241,
+      "macro_f1": 0.5386,
+      "recall": {
+        "NEGATIVE": 0.7979,
+        "NEUTRAL": 0.096,
+        "POSITIVE": 0.8145
+      },
+      "confusion": [
+        [
+          1307,
+          141,
+          190
+        ],
+        [
+          192,
+          24,
+          34
+        ],
+        [
+          22,
+          52,
+          325
+        ]
+      ]
+    },
+    "before: trained picture classifier": {
+      "accuracy": 0.6563,
+      "macro_f1": 0.4737,
+      "recall": {
+        "NEGATIVE": 0.6764,
+        "NEUTRAL": 0.068,
+        "POSITIVE": 0.9424
+      },
+      "confusion": [
+        [
+          1108,
+          67,
+          463
+        ],
+        [
+          88,
+          17,
+          145
+        ],
+        [
+          14,
+          9,
+          376
+        ]
+      ]
+    },
+    "after": {
+      "accuracy": 0.7748,
+      "macro_f1": 0.7084,
+      "recall": {
+        "NEGATIVE": 0.7436,
+        "NEUTRAL": 0.676,
+        "POSITIVE": 0.9649
+      },
+      "confusion": [
+        [
+          1218,
+          188,
+          232
+        ],
+        [
+          51,
+          169,
+          30
+        ],
+        [
+          11,
+          3,
+          385
+        ]
+      ]
+    },
+    "face_reader_used_on": 0.9803
+  },
+  "tweet_pictures_heldout_half": {
+    "n": 2435,
+    "before": {
+      "accuracy": 0.715,
+      "macro_f1": 0.6498,
+      "recall": {
+        "NEGATIVE": 0.5758,
+        "NEUTRAL": 0.4762,
+        "POSITIVE": 0.8603
+      },
+      "confusion": [
+        [
+          357,
+          76,
+          187
+        ],
+        [
+          81,
+          220,
+          161
+        ],
+        [
+          108,
+          81,
+          1164
+        ]
+      ]
+    },
+    "after": {
+      "accuracy": 0.7088,
+      "macro_f1": 0.6452,
+      "recall": {
+        "NEGATIVE": 0.5855,
+        "NEUTRAL": 0.4762,
+        "POSITIVE": 0.8448
+      },
+      "confusion": [
+        [
+          363,
+          80,
+          177
+        ],
+        [
+          82,
+          220,
+          160
+        ],
+        [
+          115,
+          95,
+          1143
+        ]
+      ]
+    },
+    "face_reader_used_on": 0.053
+  }
+}

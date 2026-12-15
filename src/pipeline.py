@@ -27,9 +27,10 @@ import numpy as np
 from audio_model import analyze_audio
 from explain import explain
 from fusion import fuse
-from image_model import clip_features, image_result_from_zs
+from face_reader import read_face
+from image_model import clip_features, image_result_from_zs, load_image
 from learned_fusion import CLASS_NAMES, load_heads, predict
-from text_model import analyze_text
+from text_model import ModalityResult, analyze_text
 
 
 LABELS4 = CLASS_NAMES + ["MIXED"]
@@ -64,6 +65,22 @@ VOICE_WEIGHT = 0.15   # voice tone transfers weakly across recording setups (see
 TONE_CONFLICT = 0.4   # words and tone each this far from neutral, in opposite directions
 
 
+def _valence(p, label):
+    """Positive minus negative probability, kept inside the zone of the label.
+    The page and the explanation call a score above +0.25 positive and below
+    -0.25 negative, so without this a NEUTRAL post leaning negative (say
+    negative 0.47, neutral 0.48) would show its marker and reader chip as
+    negative. The lean stays visible inside the neutral zone."""
+    v = float(p[2] - p[0])
+    if label == "NEUTRAL":
+        return float(np.clip(v, -0.2, 0.2))
+    if label == "POSITIVE":
+        return max(v, 0.3)
+    if label == "NEGATIVE":
+        return min(v, -0.3)
+    return v  # MIXED
+
+
 def _apply_voice(fused, voice):
     """Late-fuse the voice-tone probabilities (neg/neu/pos) into the decision and flag
     disagreement between what is said and how it sounds."""
@@ -88,7 +105,7 @@ def _apply_voice(fused, voice):
     c = p3n ** (1 - VOICE_WEIGHT) * np.clip(vp, 1e-4, 1) ** VOICE_WEIGHT
     c = c / c.sum()
     fused["label"] = ("NEGATIVE", "NEUTRAL", "POSITIVE")[int(c.argmax())]
-    fused["valence"] = round(float(c[2] - c[0]), 3)
+    fused["valence"] = round(_valence(c, fused["label"]), 3)
     fused["confidence"] = round(float(c.max()), 3)
     out = np.append(c * (1 - mixed), mixed)
     fused["learned_probs"] = {n: round(float(x), 3) for n, x in zip(keys + ("mixed",), out)}
@@ -103,9 +120,34 @@ def _tweet_readings(fused, caption, transcript):
     for key, t in (("text", caption), ("audio", transcript)):
         if t and key in fused["modalities"]:
             p, _ = tweet_features(t)
+            label = ("NEGATIVE", "NEUTRAL", "POSITIVE")[int(p.argmax())]
             fused["modalities"][key].update({
-                "valence": round(float(p[2] - p[0]), 3), "confidence": round(float(p.max()), 3),
-                "label": ("NEGATIVE", "NEUTRAL", "POSITIVE")[int(p.argmax())]})
+                "valence": round(_valence(p, label), 3), "confidence": round(float(p.max()), 3),
+                "label": label})
+
+
+def _picture_reading(heads, clip, image_path):
+    """The picture's own reading: the trained picture classifier, blended with
+    the face expression reader when the picture is mainly a face (see
+    train_face.py). Without trained models it falls back to CLIP zero-shot.
+    Returns (ModalityResult, class probabilities or None, note or None)."""
+    if heads is None:
+        return image_result_from_zs(clip["zs_probs"], image_path), None, None
+    probs = predict(heads, "image", clip["txt_emb"], clip["img_emb"], clip["zs_probs"],
+                    clip["cos"], 0.0, 0.0)
+    face = read_face(load_image(image_path), clip["img_emb"])
+    note = None
+    if face is not None and face["is_face"]:
+        w = face["blend_weight"]
+        probs = w * face["probs"] + (1 - w) * probs
+        note = ("The picture is mainly a face, so the face expression reader "
+                "(trained on AffectNet) was used for the picture.")
+    details = {"image_path": image_path,
+               "face_check": None if face is None else round(face["face_check"], 3),
+               "face_size": None if face is None else round(face["face_size"], 3)}
+    label = CLASS_NAMES[int(probs.argmax())]
+    res = ModalityResult("image", _valence(probs, label), float(probs.max()), label, details)
+    return res, probs, note
 
 
 def _alignment(cos: float) -> float:
@@ -157,7 +199,7 @@ def analyze_post(text=None, image_path=None, audio_path=None, use_llm=True,
     eff_res = text_res if eff_text == caption else (analyze_text(eff_text) if has_eff else None)
     ms["words"] += clock() - t
 
-    clip, alignment = None, None
+    clip, alignment, picture_probs, face_note = None, None, None, None
     t = clock()
     if image_path or (heads is not None and has_eff):
         try:
@@ -168,7 +210,8 @@ def analyze_post(text=None, image_path=None, audio_path=None, use_llm=True,
             if heads is not None and has_eff:
                 clip = clip_features(eff_text, None)
     if clip is not None and image_path:
-        results.append(image_result_from_zs(clip["zs_probs"], image_path))
+        picture, picture_probs, face_note = _picture_reading(heads, clip, image_path)
+        results.append(picture)
         if has_text:
             alignment = _alignment(clip["cos"])
     ms["image" if image_path else "words"] += clock() - t
@@ -194,8 +237,11 @@ def analyze_post(text=None, image_path=None, audio_path=None, use_llm=True,
         t = clock()
         sv = eff_res.valence if eff_res else 0.0
         sc = eff_res.confidence if eff_res else 0.0
-        probs = predict(heads, kind, clip["txt_emb"], clip["img_emb"], clip["zs_probs"],
-                        clip["cos"], sv, sc, rp, re_)
+        if kind == "image" and picture_probs is not None:
+            probs = picture_probs  # picture only: same reading as the picture reader
+        else:
+            probs = predict(heads, kind, clip["txt_emb"], clip["img_emb"], clip["zs_probs"],
+                            clip["cos"], sv, sc, rp, re_)
         p4, label = np.append(probs, 0.0), CLASS_NAMES[int(probs.argmax())]
         ms["decide"] += clock() - t
         irony = None
@@ -208,6 +254,8 @@ def analyze_post(text=None, image_path=None, audio_path=None, use_llm=True,
                  + (" combined with an intent reader (LLM judge and irony detector)." if irony is not None else ".")
                  + " Incongruence and the image/text sarcasm cue are experimental diagnostics."]
         notes += reader_notes
+        if face_note:
+            notes.append(face_note)
         if eff_text != caption:
             notes.append("Speech was transcribed and read as part of the post text.")
         confidence = float(p4[3]) if label == "MIXED" else float(p4.max())
@@ -215,7 +263,7 @@ def analyze_post(text=None, image_path=None, audio_path=None, use_llm=True,
             "fusion": "learned",
             "rule_based_label": fused["label"],
             "label": label,
-            "valence": round(float(p4[2] - p4[0]), 3),
+            "valence": round(_valence(p4, label), 3),
             "confidence": round(confidence, 3),
             "weights": {"trained_head": 1.0},
             "learned_probs": {n.lower(): round(float(p), 3) for n, p in zip(LABELS4, p4)},

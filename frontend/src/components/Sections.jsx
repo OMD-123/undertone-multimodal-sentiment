@@ -130,7 +130,6 @@ export function Features({ onTry }) {
           <p className="label"><Icon d={<><circle cx="11" cy="11" r="7" /><path d="M21 21l-4.5-4.5" /></>} />Evidence</p>
           <h3>Know why it decided</h3>
           <p>Every answer comes with what each reader said, whether the signals agree, a timed run trace and a plain-language explanation. Download any result as JSON.</p>
-          <a className="more" href="#accuracy">See the measurements →</a>
         </div>
         <div className="code">
           <div className="code-head"><span>signals · example</span><b>conflict flagged</b></div>

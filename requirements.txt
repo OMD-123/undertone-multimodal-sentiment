@@ -7,14 +7,18 @@ numpy
 pandas
 pillow
 pillow-heif
+opencv-python-headless<5   # face finder (Haar cascade); OpenCV 5 dropped it
 imageio-ffmpeg
 scikit-learn
 joblib
 flask
 # streaming layer (no Java)
 dask[distributed]
+bokeh>=3.1.0          # Dask dashboard at http://127.0.0.1:8787
 pyarrow
 duckdb
 psutil
 # only for re-recording the demo video (tools/record_demo.py)
 playwright
+# tests (pytest / pytest -m models)
+pytest

@@ -1,17 +1,3 @@
-import { pct } from "../lib.js";
-
-export function Strip({ metrics }) {
-  const st = (metrics && metrics.stats) || {};
-  const nums = st.three_way && st.pos_vs_neg
-    ? `${pct(st.three_way)} three-way · ${pct(st.pos_vs_neg)} positive vs negative`
-    : "82.7% three-way · 89.5% positive vs negative";
-  return (
-    <div className="strip">
-      Measured on held-out data: <b id="stripNums">{nums}</b>&nbsp; <a href="#accuracy">See the numbers →</a>
-    </div>
-  );
-}
-
 const STATUS = {
   loading: ["pill", "Loading models"],
   ready: ["pill ready", "Models ready"],
@@ -34,7 +20,7 @@ export function Nav({ health }) {
         </a>
         <div className="navlinks">
           <a href="#demo">Demo</a><a href="#workbench">Workbench</a><a href="#how">How it works</a>
-          <a href="#stream">Live stream</a><a href="#accuracy">Accuracy</a><a href="#limits">Limits</a>
+          <a href="#stream">Live stream</a>
         </div>
         <div className={cls} id="status"><i></i><span>{text}</span></div>
         <a className="btn-white" href="#workbench">Analyse a post</a>

@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { useHealth, useMetrics } from "./hooks.js";
-import { Footer, Nav, Strip } from "./components/Header.jsx";
+import { Footer, Nav } from "./components/Header.jsx";
 import Hero from "./components/Hero.jsx";
-import { Accuracy, Demo, Features, HowItWorks, Limits, Stats } from "./components/Sections.jsx";
+import { Demo, Features, HowItWorks, Stats } from "./components/Sections.jsx";
 import Workbench from "./components/Workbench.jsx";
 import LiveStream from "./components/LiveStream.jsx";
 
@@ -16,7 +16,6 @@ export default function App() {
 
   return (
     <>
-      <Strip metrics={metrics} />
       <Nav health={health} />
       <Hero run={run} onIdle={backToDemo} />
       <Stats metrics={metrics} />
@@ -28,8 +27,6 @@ export default function App() {
       <div className="wrap">
         <Features onTry={(text) => bench.current && bench.current.tryText(text)} />
         <LiveStream />
-        <Accuracy metrics={metrics} />
-        <Limits />
       </div>
       <Footer />
     </>
