@@ -31,6 +31,7 @@ into a Parquet data lake.
 - [Tech stack](#tech-stack)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
+- [Share it with a public link](#share-it-with-a-public-link)
 - [Using the web app](#using-the-web-app)
 - [REST API](#rest-api)
 - [Command line](#command-line)
@@ -147,6 +148,7 @@ of them beat the deployed classifier, so the faster one is used.
 ```
 undertone-multimodal-sentiment/
 ├── app.py                  Flask server: REST API, serves the React page
+├── share.ps1               starts the app and gives it a public https link (Cloudflare tunnel)
 ├── requirements.txt
 ├── src/                    the analysis pipeline
 │   ├── pipeline.py         analyze_post(text, image_path, audio_path): the entry point
@@ -219,6 +221,41 @@ second, and posts with speech take 10 to 40 seconds on a CPU.
 |---|---|
 | `HF_HOME` | where the pretrained models are cached (default `~/hf_cache`) |
 | `SENTIMENT_DEEP_TEXT=0` | skip the Qwen intent reader (no 2.9 GB download): faster, but sarcasm is caught less often (6 / 15 hard sentences instead of 13 / 15) |
+
+## Share it with a public link
+
+The models need about 5 GB of memory, which free cloud hosts no longer offer (Hugging
+Face's free CPU tier now needs a paid plan; Vercel, Render and Railway free tiers are too
+small). The free way to let others open the app is to run it on this laptop and expose it
+through a [Cloudflare quick tunnel](https://try.cloudflare.com/): no account, no cost, a
+public `https://<random words>.trycloudflare.com` address.
+
+Install the tunnel tool once:
+
+```powershell
+winget install --id Cloudflare.cloudflared
+```
+
+(winget asks for administrator rights. Without them, download `cloudflared-windows-amd64.exe`
+from the [official releases](https://github.com/cloudflare/cloudflared/releases), check its
+SHA-256 against the one in the release notes, rename it `cloudflared.exe` and put it in a
+folder on your PATH.)
+
+Close other heavy programs (for example a browser with many tabs) first: with less than
+about 4 GB of free memory the models take several minutes instead of one or two to load.
+
+Then, from the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File share.ps1
+```
+
+The script starts the app (or reuses one already running on port 5000), waits until the
+models are loaded, then prints the public address. Anyone with the address can use the
+app while that window is open and the laptop is awake and online; Ctrl+C stops the link
+and the app. The address changes every time, and nothing is stored: uploads are deleted
+after each request. Posts are analysed one at a time, so several visitors at once wait in
+turn.
 
 ## Using the web app
 
